@@ -1,0 +1,49 @@
+spring:
+  application:
+    name: member-export-batch
+  datasource:
+    url: jdbc:postgresql://localhost:5433/postgres
+    username: postgres
+    password: root
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 4
+      minimum-idle: 1
+      read-only: false
+  batch:
+    jdbc:
+      initialize-schema: always
+    job:
+      enabled: false
+  task:
+    scheduling:
+      time-zone: Asia/Kolkata
+
+member-export:
+  # Oracle is the source for member records; spring.datasource remains PostgreSQL for Batch metadata.
+  oracle:
+    url: jdbc:oracle:thin:@//localhost:1521/xepdb1
+    username: SYSTEM
+    password: ${ORACLE_DB_PASSWORD:admin}
+    driver-class-name: oracle.jdbc.OracleDriver
+    hikari:
+      maximum-pool-size: 4
+      minimum-idle: 1
+      read-only: true
+  # Every 5 minutes. Change this cron expression as required.
+  cron: "0 */50 * * * *"
+  scheduler:
+    enabled: true
+  # Start a new output file after this many data rows.
+  records-per-file: 5000
+  # Database page size and Spring Batch chunk size. Keep this modest to control memory/DB load.
+  page-size: 1000
+  output-directory: "./output"
+  # 10-12-2026: Temporary retry test hook is disabled for normal exports.
+  test-failure-record:
+  test-failure-count: 0
+
+logging:
+  level:
+    org.springframework.batch: INFO
+    com.example.memberexport: INFO
